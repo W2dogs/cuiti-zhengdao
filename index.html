@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#efe7d7">
+<title>淬体证道 · 修仙健身录</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===== 宣纸纹理与水墨背景 ===== -->
+<div class="paper-grain" aria-hidden="true"></div>
+<div class="ink-wash ink-wash-a" aria-hidden="true"></div>
+<div class="ink-wash ink-wash-b" aria-hidden="true"></div>
+<svg class="bg-mountains" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="mg1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7d8a86" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#7d8a86" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="mg2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4b5a58" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#4b5a58" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M0 300 Q120 210 210 250 T430 210 Q520 150 610 230 T860 200 Q960 130 1050 225 T1290 195 Q1370 165 1440 230 L1440 420 L0 420 Z" fill="url(#mg1)"/>
+  <path d="M0 350 Q160 280 300 320 T620 285 Q760 235 900 310 T1200 285 Q1330 250 1440 315 L1440 420 L0 420 Z" fill="url(#mg2)"/>
+</svg>
+
+<!-- ===== 创建角色 ===== -->
+<div id="createScreen" class="create-screen hidden">
+  <div class="create-scroll">
+    <div class="create-head">
+      <div class="seal seal-lg">淬</div>
+      <h1 class="brush-title">淬体证道</h1>
+      <p class="create-sub">末法之世，灵气枯竭，唯此一身凡躯可证大道。</p>
+      <p class="create-sub2">欲入道者，先立其人。</p>
+    </div>
+
+    <form id="createForm" class="create-form">
+      <div class="form-row">
+        <label class="flabel" for="inpName">道 号</label>
+        <input id="inpName" class="finput" type="text" maxlength="8" placeholder="取一个修行道号" autocomplete="off">
+      </div>
+
+      <div class="form-row">
+        <span class="flabel">性 别</span>
+        <div class="seg" id="segGender">
+          <button type="button" class="seg-btn active" data-val="男">乾 · 男</button>
+          <button type="button" class="seg-btn" data-val="女">坤 · 女</button>
+        </div>
+      </div>
+
+      <div class="form-row two">
+        <div>
+          <label class="flabel" for="inpHeight">身 高 <em>cm</em></label>
+          <input id="inpHeight" class="finput" type="number" min="120" max="230" placeholder="170">
+        </div>
+        <div>
+          <label class="flabel" for="inpWeight">体 重 <em>kg</em></label>
+          <input id="inpWeight" class="finput" type="number" min="30" max="200" step="0.1" placeholder="65">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <span class="flabel">修行目标</span>
+        <div class="seg seg-goal" id="segGoal">
+          <button type="button" class="seg-btn active" data-val="强身">强身健体</button>
+          <button type="button" class="seg-btn" data-val="减脂">减脂塑形</button>
+          <button type="button" class="seg-btn" data-val="增肌">增肌力量</button>
+          <button type="button" class="seg-btn" data-val="习惯">养成习惯</button>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <span class="flabel">先天根骨</span>
+        <div class="seg seg-body" id="segBody">
+          <button type="button" class="seg-btn active" data-val="均衡">均衡</button>
+          <button type="button" class="seg-btn" data-val="力">天生神力</button>
+          <button type="button" class="seg-btn" data-val="敏">身法轻盈</button>
+          <button type="button" class="seg-btn" data-val="心">心识通明</button>
+        </div>
+        <p class="hint">根骨略有偏向，决定初始属性的微小差异，后天数十年苦修皆可弥补。</p>
+      </div>
+
+      <button type="submit" class="ink-btn btn-create">开 宗 立 派 · 入 道</button>
+    </form>
+  </div>
+</div>
+
+<!-- ===== 主应用 ===== -->
+<div id="app" class="app hidden">
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="seal">道</div>
+      <div class="brand-text">
+        <div class="brand-name">淬体证道</div>
+        <div class="brand-sub" id="topRealmName">凡胎境 · 初期</div>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <div class="cultivation-wrap" title="当前境界修为">
+        <div class="cultivation-bar"><div class="cultivation-fill" id="topCultiFill"></div></div>
+        <div class="cultivation-label" id="topCultiLabel">修为 0 / 100</div>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="pill stone-pill" title="灵石"><span class="stone-ico">◈</span><span id="topStones">0</span></div>
+      <button class="icon-btn" id="btnSedentary" title="久坐气滞">
+        <span class="ico">时</span>
+        <span class="dot" id="sedentaryDot"></span>
+      </button>
+      <button class="icon-btn" id="btnSettings" title="设置"><span class="ico">设</span></button>
+    </div>
+  </header>
+
+  <main class="main" id="main">
+
+    <!-- 洞府 -->
+    <section class="view active" id="view-home">
+      <div class="home-hero card">
+        <div class="hero-character" id="heroCharacter"></div>
+        <div class="hero-info">
+          <div class="hero-line1">
+            <span class="realm-badge" id="heroRealmBadge">凡胎境</span>
+            <span class="hero-stage" id="heroStage">初期</span>
+            <span class="hero-level" id="heroLevel">炼气 1 层</span>
+          </div>
+          <h2 class="hero-name" id="heroName">道友</h2>
+          <div class="hero-goal" id="heroGoal">志在强身</div>
+          <div class="hero-culti">
+            <div class="culti-track big"><div class="culti-fill" id="heroCultiFill"></div></div>
+            <div class="culti-text" id="heroCultiText">修为 0 / 100</div>
+          </div>
+          <div class="hero-stats">
+            <div class="mini-stat"><span class="ms-num" id="statStreak">0</span><span class="ms-label">连续修炼</span></div>
+            <div class="mini-stat"><span class="ms-num" id="statPower">0</span><span class="ms-label">战力</span></div>
+            <div class="mini-stat"><span class="ms-num" id="statTotalKcal">0</span><span class="ms-label">累计焚脂</span></div>
+            <div class="mini-stat"><span class="ms-num" id="statRecords">0</span><span class="ms-label">功行记录</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-grid">
+        <div class="card daily-card">
+          <div class="card-head"><h3>今日功课</h3><span class="card-date" id="todayDate"></span></div>
+          <div id="homeDailyList" class="daily-mini-list"></div>
+          <button class="text-btn" data-goto="quest">查看全部历练 →</button>
+        </div>
+
+        <div class="card quick-card">
+          <div class="card-head"><h3>行功入口</h3></div>
+          <div class="quick-actions">
+            <button class="quick-btn" data-goto="train"><span class="qb-ico">炼</span><span>开始修炼</span></button>
+            <button class="quick-btn" data-goto="lib"><span class="qb-ico">典</span><span>翻阅藏经</span></button>
+            <button class="quick-btn" data-goto="path"><span class="qb-ico">道</span><span>参悟道途</span></button>
+            <button class="quick-btn" data-goto="log"><span class="qb-ico">簿</span><span>检视功簿</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card qi-card">
+        <div class="qi-head">
+          <span class="qi-title">气血滞涩</span>
+          <span class="qi-value" id="qiValue">0%</span>
+        </div>
+        <div class="qi-track"><div class="qi-fill" id="qiFill"></div></div>
+        <div class="qi-desc" id="qiDesc">气机通畅，经脉无阻。</div>
+      </div>
+    </section>
+
+    <!-- 修炼 -->
+    <section class="view" id="view-train">
+      <div class="view-title"><h2>修 炼</h2><p>择一功法，勤而习之，点滴皆化修为。</p></div>
+      <div class="train-layout">
+        <div class="card train-moves">
+          <div class="card-head"><h3>本次功课单</h3><button class="mini-btn" id="btnClearMoves">清空</button></div>
+          <div id="selectedMoves" class="selected-moves"></div>
+          <div class="train-summary" id="trainSummary"></div>
+        </div>
+        <div class="card train-catalog">
+          <div class="card-head"><h3>择取功法</h3></div>
+          <div class="filter-tabs" id="trainFilter">
+            <button class="filter-btn active" data-cat="all">全部</button>
+            <button class="filter-btn" data-cat="strength">无氧</button>
+            <button class="filter-btn" data-cat="cardio">有氧</button>
+            <button class="filter-btn" data-cat="yoga">瑜伽</button>
+            <button class="filter-btn" data-cat="hiit">HIIT</button>
+          </div>
+          <div class="move-pick-list" id="movePickList"></div>
+        </div>
+      </div>
+      <div class="train-footer">
+        <button class="ink-btn" id="btnFinishTrain">功 成 · 结 算 修 为</button>
+      </div>
+    </section>
+
+    <!-- 历练 -->
+    <section class="view" id="view-quest">
+      <div class="view-title"><h2>历 练</h2><p>日课不辍，方能积跬步以至千里。</p></div>
+      <div class="card">
+        <div class="card-head"><h3>每日功课</h3><span class="card-date" id="questDate"></span></div>
+        <div id="dailyTaskList" class="task-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>周常历练</h3></div>
+        <div id="weeklyTaskList" class="task-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>道心碑 · 成就</h3></div>
+        <div id="achieveList" class="achieve-grid"></div>
+      </div>
+    </section>
+
+    <!-- 道途 -->
+    <section class="view" id="view-path">
+      <div class="view-title"><h2>道 途</h2><p>境界为帆，属性为桨，道点可自主参悟。</p></div>
+
+      <div class="card breakthrough-card" id="breakthroughCard">
+        <div class="bt-inner">
+          <div>
+            <div class="bt-kicker">当前境界</div>
+            <div class="bt-realm" id="btRealm">凡胎境 · 初期</div>
+          </div>
+          <button class="ink-btn bt-btn" id="btnBreakthrough">冲 破 桎 梏</button>
+        </div>
+        <div class="bt-hint" id="btHint">修为未满，尚需潜心苦修。</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>九重境界</h3></div>
+        <div class="realm-path" id="realmPath"></div>
+      </div>
+
+      <div class="path-cols">
+        <div class="card">
+          <div class="card-head"><h3>六维属性</h3><span class="dao-points" id="daoPointsText">可用道点 0</span></div>
+          <div class="attr-radar-wrap"><canvas id="radarCanvas" width="320" height="300"></canvas></div>
+          <div id="attrList" class="attr-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>修行总览</h3></div>
+          <div id="overviewList" class="overview-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 功簿 -->
+    <section class="view" id="view-log">
+      <div class="view-title"><h2>功 行 簿</h2><p>每一笔记录，皆是你真实走过的修行之路。</p></div>
+      <div class="log-stats" id="logStats"></div>
+      <div class="card">
+        <div class="card-head"><h3>修炼日历</h3><span class="card-date" id="calMonthLabel"></span></div>
+        <div class="calendar-head">
+          <button class="mini-btn" id="btnPrevMonth">‹</button>
+          <button class="mini-btn" id="btnNextMonth">›</button>
+        </div>
+        <div class="calendar" id="calendar"></div>
+        <div class="cal-legend"><span>浅</span><div class="legend-scale"></div><span>深</span><span class="legend-tip">颜色深浅代表当日消耗热量</span></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>历史功行</h3></div>
+        <div id="recordList" class="record-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>个人最佳 · PR</h3></div>
+        <div id="prList" class="pr-list"></div>
+      </div>
+      <div class="log-footer">
+        <button class="mini-btn" id="btnExport">导出数据</button>
+        <button class="mini-btn danger" id="btnReset">重修大道（清空存档）</button>
+      </div>
+    </section>
+
+    <!-- 藏经阁 -->
+    <section class="view" id="view-lib">
+      <div class="view-title"><h2>功 法 藏 经 阁</h2><p>无氧、有氧、瑜伽、HIIT 诸般功法，皆录于此。</p></div>
+      <div class="filter-tabs lib-tabs" id="libFilter">
+        <button class="filter-btn active" data-cat="all">全部</button>
+        <button class="filter-btn" data-cat="strength">无氧 · 炼体</button>
+        <button class="filter-btn" data-cat="cardio">有氧 · 吐纳</button>
+        <button class="filter-btn" data-cat="yoga">瑜伽 · 导引</button>
+        <button class="filter-btn" data-cat="hiit">HIIT · 燃血</button>
+      </div>
+      <div class="search-wrap"><input id="libSearch" class="finput" type="text" placeholder="检索功法名称 / 部位 / 器械"></div>
+      <div class="lib-grid" id="libGrid"></div>
+    </section>
+
+  </main>
+
+  <nav class="tabbar" id="tabbar">
+    <button class="tab active" data-view="home"><span class="tab-ico">府</span><span>洞府</span></button>
+    <button class="tab" data-view="train"><span class="tab-ico">炼</span><span>修炼</span></button>
+    <button class="tab" data-view="quest"><span class="tab-ico">卷</span><span>历练</span></button>
+    <button class="tab" data-view="path"><span class="tab-ico">道</span><span>道途</span></button>
+    <button class="tab" data-view="log"><span class="tab-ico">簿</span><span>功簿</span></button>
+    <button class="tab" data-view="lib"><span class="tab-ico">典</span><span>藏经</span></button>
+  </nav>
+</div>
+
+<!-- ===== 弹窗层 ===== -->
+<div id="modalLayer" class="modal-layer hidden">
+  <div class="modal-backdrop" data-close="1"></div>
+  <div class="modal-box" id="modalBox"></div>
+</div>
+
+<!-- ===== 全屏特效画布 ===== -->
+<canvas id="fxCanvas" class="fx-canvas hidden"></canvas>
+<div id="breakthroughOverlay" class="bt-overlay hidden">
+  <div class="bt-ring"></div>
+  <div class="bt-light"></div>
+  <div class="bt-content">
+    <div class="bt-word">破</div>
+    <div class="bt-newrealm" id="btNewRealm">筑基境</div>
+    <div class="bt-unlock" id="btUnlock">解锁：功法库 · 蓄势诀</div>
+  </div>
+</div>
+
+<!-- ===== 提示 ===== -->
+<div id="toast" class="toast"></div>
+
+<script src="game.js"></script>
+</body>
+</html>
